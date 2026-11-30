@@ -102,6 +102,21 @@ a { color: inherit; }
 .cta.wa { border-color: #25d366; color: #25d366; }
 .cta.wa:hover, .cta.wa:focus-visible { background: #25d366; color: #06210f; }
 
+/* marcador de visitas + redes */
+.score { justify-self: center; width: min(100%, 560px); display: grid; gap: 14px; justify-items: center; text-align: center; padding: 20px 18px 22px;
+  background: var(--cabinet); border: 3px solid var(--line); border-radius: 6px; box-shadow: 0 6px 0 #0a0818; }
+.score[hidden] { display: none; }
+.score-line { margin: 0; max-width: 34ch; color: var(--dim); font-size: 18px; text-wrap: balance; }
+.score-num { display: grid; gap: 8px; justify-items: center; }
+.score-num small { font-family: var(--f-display); font-size: 10px; letter-spacing: .14em; color: var(--dim); }
+.score-num b { font-family: var(--f-display); font-weight: 400; font-size: clamp(26px, 8vw, 44px); line-height: 1.1; color: var(--gold); text-shadow: 3px 3px 0 #8e1426, 0 0 20px rgba(255,200,61,.35); }
+.score-src { margin-top: -6px; font-size: 13px; color: var(--dim); }
+.score-src a { color: var(--cyan); }
+.follow { display: grid; gap: 10px; justify-items: center; padding-top: 14px; border-top: 2px dashed var(--line); width: 100%; }
+.follow span { font-family: var(--f-body); font-weight: 700; font-size: 19px; color: var(--ink); }
+.cta.tt { justify-self: center; border-color: var(--cyan); color: var(--cyan); }
+.cta.tt:hover, .cta.tt:focus-visible { background: var(--cyan); color: var(--night); outline: none; }
+
 footer { text-align: center; color: var(--dim); font-size: 14px; display: grid; gap: 6px; }
 footer b { color: var(--ink); font-weight: 600; }
 @media (max-width: 520px) {
@@ -118,6 +133,7 @@ footer b { color: var(--ink); font-weight: 600; }
     <p>Juegos de sátira política. Gratis, sin instalar.</p>
     <div class="coin">▶ ELIGE TU JUEGO</div>
   </header>
+
 
   <main class="games" aria-label="Juegos">
     <a class="game" href="/taptap/">
@@ -194,11 +210,33 @@ footer b { color: var(--ink); font-weight: 600; }
     </div>
   </section>
 
+  <section class="score" id="score" hidden aria-label="Visitas y redes">
+    <p class="score-line">Del gobierno se discute la popularidad. De este juego, no:</p>
+    <div class="score-num"><small>VISITAS</small><b id="score-n">0</b></div>
+    <small class="score-src">Fuente: <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a></small>
+    <div class="follow">
+      <span>Sígueme en nuestras redes</span>
+      <a class="cta tt" href="https://www.tiktok.com/@keikotaptap" target="_blank" rel="noopener">TikTok ▶</a>
+    </div>
+  </section>
+
   <footer>
     <span>MNRY presenta · Desarrollado por <b>MNRY</b> · <a href="https://mantarraya.pe" target="_blank" rel="noopener">mantarraya.pe</a></span>
     <span>Obras ficticias de sátira política.</span>
   </footer>
 </div>
 <script>document.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{try{window.goatcounter&&window.goatcounter.count({path:"portada-"+(a.getAttribute("href")||"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").slice(0,40),event:true})}catch(e){}}));</script>
+<script>
+(function(){
+  var box=document.getElementById("score"),out=document.getElementById("score-n");
+  if(!box||!window.fetch)return;
+  fetch("https://manrayx.goatcounter.com/counter/TOTAL.json").then(function(r){return r.ok?r.json():Promise.reject();}).then(function(d){
+    var n=parseInt(String(d.count_unique||d.count||"").replace(/\D/g,""),10);
+    if(!n)return;
+    out.textContent=n.toLocaleString("es-PE");
+    box.hidden=false;
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>

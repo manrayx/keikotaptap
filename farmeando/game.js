@@ -521,6 +521,7 @@ function endRound() {
 // Acceso VIP: solo tras ganar la Misa, junto a los créditos. Se pide el código cada vez (no se guarda).
 let vipEligible = false, vipUnlocked = false;
 const VIP_CODE = 'encerrona';
+const VIP_CODE2 = 'censura'; // clave adicional: hacen falta las dos
 function normCode(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
 // El nivel secreto suma al puntaje del juego que se acaba de ganar.
 let secretBase = null, secretSum = null, savedEntry = null; // savedEntry: id + token del puntaje que se guardó al ganar la Misa
@@ -899,7 +900,7 @@ function updateUI() {
   }
 }
 $('vipBtn').addEventListener('click', () => { if (vipUnlocked) { startAudio(); startSecret(); return; } $('vipBox').style.display = $('vipBox').style.display === 'none' ? 'block' : 'none'; $('vipCode').focus(); });
-$('vipBox').addEventListener('submit', e => { e.preventDefault(); if (normCode($('vipCode').value) === VIP_CODE) { vipUnlocked = true; $('vipBox').style.display = 'none'; $('vipBtn').textContent = 'JUGAR NIVEL OCULTO'; $('vipMsg').textContent = ''; } else { $('vipMsg').textContent = 'Código incorrecto'; } $('vipCode').value = ''; });
+$('vipBox').addEventListener('submit', e => { e.preventDefault(); const ok = normCode($('vipCode').value) === VIP_CODE && normCode($('vipCode2').value) === VIP_CODE2; if (ok) { vipUnlocked = true; $('vipBox').style.display = 'none'; $('vipBtn').textContent = 'JUGAR NIVEL OCULTO'; $('vipMsg').textContent = ''; } else { $('vipMsg').textContent = 'Claves incorrectas'; } $('vipCode').value = ''; $('vipCode2').value = ''; });
 const API = /keikotaptap|mantarraya/.test(location.hostname) ? 'https://farmeando-cringe.onrender.com' : '';
 async function loadTop() { try { const r = await fetch(API + '/api/top'); topList = await r.json(); } catch (e) { topList = []; } renderTop(); }
 function renderTop() {

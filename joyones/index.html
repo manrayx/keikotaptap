@@ -603,7 +603,8 @@ function frame2(now){
   var cyc=(now-previewUntil)%14000,ghost=0;
   if(cyc>10500){var gx=(cyc-10500)/3500;ghost=Math.sin(Math.PI*gx)}
   var tileA=1-.72*ghost;
-  if(cover&&cover.naturalWidth)cx.drawImage(cover,0,0,CWH,CHH);
+  var BG=(lvl>0&&imgs[LEVELS[lvl-1].img]&&imgs[LEVELS[lvl-1].img].naturalWidth)?imgs[LEVELS[lvl-1].img]:cover;
+  if(BG&&BG.naturalWidth)cx.drawImage(BG,0,0,CWH,CHH);
   var r,c;
   if(preview){
   }else{

@@ -297,7 +297,7 @@ function drawDyn(g,x,y,s,tm){
 var SPN=["coin_g","coin_s","coin_c","bill_g","bill_b","bill_p"];
 function drawTile(g,t,sp,x,y,s,al,tm){
   var im=sp===1?imgs.bomb:sp===2?imgs.dyn:imgs[SPN[t]];
-  if(!im||!im.complete)return;
+  if(!im||!im.complete||!im.naturalWidth)return;
   var k=sp===2?1.3:sp===1?1.2:t<3?1:1.12;
   var d=s*k;
   g.save();g.globalAlpha=al;
@@ -591,7 +591,11 @@ function start(){
 
 /* ---------- dibujo del tablero ---------- */
 function frame(now){
-  var LI=imgs[LEVELS[lvl].img];
+  try{frame2(now)}catch(e){try{cx.restore()}catch(_){}}
+  requestAnimationFrame(frame);
+}
+function frame2(now){
+  var LI=imgs[LEVELS[lvl].img];if(LI&&!LI.naturalWidth)LI=null;
   cx.save();
   if(shake>.5){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}else shake=0;
   cx.clearRect(-30,-30,CWH+60,CHH+60);
@@ -599,7 +603,7 @@ function frame(now){
   var cyc=(now-previewUntil)%14000,ghost=0;
   if(cyc>10500){var gx=(cyc-10500)/3500;ghost=Math.sin(Math.PI*gx)}
   var tileA=1-.72*ghost;
-  if(cover)cx.drawImage(cover,0,0,CWH,CHH);
+  if(cover&&cover.naturalWidth)cx.drawImage(cover,0,0,CWH,CHH);
   var r,c;
   if(preview){
   }else{
@@ -661,7 +665,6 @@ function frame(now){
     cx.strokeText(banner.t,CWH/2,CHH/2);cx.fillText(banner.t,CWH/2,CHH/2);cx.restore();
   }
   cx.restore();
-  requestAnimationFrame(frame);
 }
 
 /* ---------- entrada ---------- */
@@ -709,7 +712,7 @@ async function buildCard(){
   var im=imgs[LEVELS[lvl].img];if(im)g.drawImage(im,0,0,720,1067);
   var gr=g.createLinearGradient(0,660,0,1067);gr.addColorStop(0,"rgba(13,11,31,0)");gr.addColorStop(.4,"rgba(13,11,31,.82)");gr.addColorStop(1,"rgba(13,11,31,.97)");
   g.fillStyle=gr;g.fillRect(0,660,720,407);
-  if(imgs.logo&&imgs.logo.complete)g.drawImage(imgs.logo,150,700,420,209);
+  if(imgs.logo&&imgs.logo.naturalWidth)g.drawImage(imgs.logo,150,700,420,209);
   g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";
     g.font="60px "+FONT;g.lineWidth=12;g.strokeStyle="#0d0b1f";g.fillStyle="#ffc53d";g.strokeText(score+" puntos",360,975);g.fillText(score+" puntos",360,975);
   g.font="28px "+FONT;g.lineWidth=0;g.fillStyle="#3dd9ff";g.fillText(LEVELS[lvl].name+" · Keiko Tap Tap",360,1015);
@@ -771,7 +774,7 @@ function loaded(){
     cover=imgs.cover;updHUD();requestAnimationFrame(frame);
   }
 }
-function load(name,src){var im=new Image();im.onload=loaded;im.onerror=loaded;im.src=src;imgs[name]=im}
+function load(name,src){var im=new Image();im.onload=loaded;im.onerror=loaded;im.src=src+"?v=2";imgs[name]=im}
 load("cover","img/cover.jpg");
 ["coin_g","coin_s","coin_c","bill_g","bill_b","bill_p","bomb","dyn","logo"].forEach(function(n){load(n,"ui/"+n+".webp")});
 load("man","ui/man.webp");

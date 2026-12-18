@@ -12,3 +12,11 @@
   Cache-Control: public, max-age=3600
 /farmeando/assets/*
   Cache-Control: public, max-age=3600
+/joyones/img/*
+  Cache-Control: public, max-age=3600
+/joyones/ui/*
+  Cache-Control: public, max-age=3600
+/joyones/audio/*
+  Cache-Control: public, max-age=3600
+/joyones/fonts/*
+  Cache-Control: public, max-age=3600

@@ -10,6 +10,7 @@ Plataforma de juegos de sátira política en pixel art de MNRY (mantarraya.pe), 
 | `/palafoto/` | Pala Foto |
 | `/arcade/` | Keiko Arcade |
 | `/pastora/` | Pastora Invaders |
+| `/joyones/` | Joyones (match-3 de monedas y billetes que revela fotos) |
 | `/taptap/` | Keiko Tap Tap: En Live (el juego original) |
 
 ## Agregar un juego nuevo

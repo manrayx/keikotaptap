@@ -157,13 +157,13 @@ canvas{touch-action:none}
 "use strict";
 var COLS=6,ROWS=9,CW=120,CH=1068/9,TYPES=6,CWH=720,CHH=1068;
 var LEVELS=[
- {img:"img/n1.jpg",name:"El look de la vecindad",moves:32},
- {img:"img/n8.jpg",name:"Traje de gala",moves:30},
- {img:"img/n5.jpg",name:"Disfraces de peluche",moves:30},
- {img:"img/n6.jpg",name:"Arlequines",moves:30},
- {img:"img/n7.jpg",name:"Dibujos animados",moves:28},
- {img:"img/n3.jpg",name:"Modo 8 bits",moves:28},
- {img:"img/n4.jpg",name:"Neón de medianoche",moves:27}
+ {img:"img/n1.jpg",name:"El look de la vecindad",moves:20,cols:4,rows:6,types:4},
+ {img:"img/n8.jpg",name:"Traje de gala",moves:22,cols:4,rows:6,types:4},
+ {img:"img/n5.jpg",name:"Disfraces de peluche",moves:24,cols:5,rows:7,types:5},
+ {img:"img/n6.jpg",name:"Arlequines",moves:26,cols:5,rows:7,types:5},
+ {img:"img/n7.jpg",name:"Dibujos animados",moves:28,cols:6,rows:8,types:6},
+ {img:"img/n3.jpg",name:"Modo 8 bits",moves:30,cols:6,rows:8,types:6},
+ {img:"img/n4.jpg",name:"Neón de medianoche",moves:32,cols:6,rows:9,types:6}
 ];
 var PAL=[
  {l:"#fff58a",b:"#ffc21a",d:"#c98200"},{l:"#ffffff",b:"#cfdaec",d:"#7f93b3"},{l:"#ffc79a",b:"#ff8a3d",d:"#b34a14"},
@@ -297,7 +297,11 @@ function drawDyn(g,x,y,s,tm){
 var SPN=["coin_g","coin_s","coin_c","bill_g","bill_b","bill_p"];
 function drawTile(g,t,sp,x,y,s,al,tm){
   var im=sp===1?imgs.bomb:sp===2?imgs.dyn:imgs[SPN[t]];
-  if(!im||!im.complete||!im.naturalWidth)return;
+  if(!im||!im.complete||!im.naturalWidth){
+    g.save();g.globalAlpha=al;
+    if(sp===1)drawBomb(g,x,y,s,tm);else if(sp===2)drawDyn(g,x,y,s,tm);else if(t<3)drawCoin(g,t,x,y,s);else drawBill(g,t,x,y,s);
+    g.restore();return;
+  }
   var k=sp===2?1.3:sp===1?1.2:t<3?1:1.12;
   var d=s*k;
   g.save();g.globalAlpha=al;
@@ -540,6 +544,7 @@ async function useHammer(r,c){
 /* ---------- niveles ---------- */
 function setupLevel(){
   var L=LEVELS[lvl];
+  COLS=L.cols;ROWS=L.rows;TYPES=L.types;CW=CWH/COLS;CH=CHH/ROWS;
   rev=[];revT=[];revCount=0;
   for(var r=0;r<ROWS;r++){rev[r]=[];revT[r]=[];for(var c=0;c<COLS;c++){rev[r][c]=0;revT[r][c]=0}}
   moves=L.moves;hammers=2;hammerOn=false;score=levelStartScore;dying=[];parts=[];rings=[];blasts=[];sel=null;hint=null;
@@ -629,12 +634,12 @@ function frame2(now){
     g.sc+=(1-g.sc)*.2;
     if(!showTiles)continue;
     var pulse=g.s?1+Math.sin(now/180)*.05:1;
-    drawTile(cx,g.t,g.s,g.x+CW/2,g.y+CH/2,CW*.56*g.sc*pulse,tileA,now);
+    drawTile(cx,g.t,g.s,g.x+CW/2,g.y+CH/2,Math.min(CW,CH)*.56*g.sc*pulse,tileA,now);
   }
   for(var i=dying.length-1;i>=0;i--){
     var d=dying[i];d.t+=.08;
     if(d.t>=1){dying.splice(i,1);continue}
-    drawTile(cx,d.g.t,d.g.s,d.g.x+CW/2,d.g.y+CH/2,CW*.56*(1+d.t*.5),(1-d.t),now);
+    drawTile(cx,d.g.t,d.g.s,d.g.x+CW/2,d.g.y+CH/2,Math.min(CW,CH)*.56*(1+d.t*.5),(1-d.t),now);
   }
   for(var q=rings.length-1;q>=0;q--){
     var rg=rings[q];rg.t+=.05;
@@ -774,7 +779,13 @@ function loaded(){
     cover=imgs.cover;updHUD();requestAnimationFrame(frame);
   }
 }
-function load(name,src){var im=new Image();im.onload=loaded;im.onerror=loaded;im.src=src+"?v=2";imgs[name]=im}
+function load(name,src){
+  var im=new Image(),n=0,done=false;
+  function fin(){if(!done){done=true;loaded()}}
+  im.onload=fin;
+  im.onerror=function(){if(n<6){n++;setTimeout(function(){im.src=src+"?v=2&r="+n},600*n)}else fin()};
+  im.src=src+"?v=2";imgs[name]=im;
+}
 load("cover","img/cover.jpg");
 ["coin_g","coin_s","coin_c","bill_g","bill_b","bill_p","bomb","dyn","logo"].forEach(function(n){load(n,"ui/"+n+".webp")});
 load("man","ui/man.webp");

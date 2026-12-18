@@ -710,61 +710,60 @@ var GAME_URL="https://keikotaptap.com";
 async function buildCard(){
   try{await document.fonts.load("40px 'Lilita One'")}catch(_){}
   var c=document.createElement("canvas");c.width=720;c.height=1067;var g=c.getContext("2d");
-  var im=imgs[LEVELS[lvl].img];if(im)g.drawImage(im,0,0,720,1067);
-  var gr=g.createLinearGradient(0,660,0,1067);gr.addColorStop(0,"rgba(13,11,31,0)");gr.addColorStop(.4,"rgba(13,11,31,.82)");gr.addColorStop(1,"rgba(13,11,31,.97)");
-  g.fillStyle=gr;g.fillRect(0,660,720,407);
-  if(imgs.logo&&imgs.logo.naturalWidth)g.drawImage(imgs.logo,150,700,420,209);
+  var im=imgs[LEVELS[lvl].img];if(im&&im.naturalWidth)g.drawImage(im,0,0,720,1067);
+  var gt=g.createLinearGradient(0,0,0,170);gt.addColorStop(0,"rgba(13,11,31,.55)");gt.addColorStop(1,"rgba(13,11,31,0)");
+  g.fillStyle=gt;g.fillRect(0,0,720,170);
+  var gr=g.createLinearGradient(0,700,0,1067);gr.addColorStop(0,"rgba(13,11,31,0)");gr.addColorStop(1,"rgba(13,11,31,.6)");
+  g.fillStyle=gr;g.fillRect(0,700,720,367);
+  if(imgs.logo&&imgs.logo.naturalWidth){g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=18;g.shadowOffsetY=4;g.drawImage(imgs.logo,215,14,290,144);g.restore()}
   g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";
-    g.font="60px "+FONT;g.lineWidth=12;g.strokeStyle="#0d0b1f";g.fillStyle="#ffc53d";g.strokeText(score+" puntos",360,975);g.fillText(score+" puntos",360,975);
-  g.font="28px "+FONT;g.lineWidth=0;g.fillStyle="#3dd9ff";g.fillText(LEVELS[lvl].name+" · Keiko Tap Tap",360,1015);
-  g.font="22px "+FONT;g.fillStyle="#e6dcff";g.fillText("MNRY presenta · mantarraya.pe",360,1048);
+  function T(t,y,size,fill,sw){g.font=size+"px "+FONT;g.lineWidth=sw;g.strokeStyle="#0d0b1f";g.fillStyle=fill;g.strokeText(t,360,y);g.fillText(t,360,y)}
+  T("Llegué al nivel "+(lvl+1),880,46,"#ffffff",11);
+  T(score+" puntos",950,72,"#ffc53d",14);
+  T("¿Ya probaste KEIKOTAPTAP.COM?",1002,34,"#3dd9ff",9);
+  T("Tremendos Joyones",1044,30,"#ff3d7f",9);
   g.lineWidth=10;g.strokeStyle="#ffc53d";g.strokeRect(5,5,710,1057);
   return c;
 }
+function toB(c,type,q){return new Promise(function(res){try{c.toBlob(function(b){res(b)},type,q)}catch(_){res(null)}})}
 async function openShare(){
   var c=await buildCard(),url=c.toDataURL("image/jpeg",.9);
   var txt="Llegué al nivel "+(lvl+1)+" con "+score+" puntos. ¿Ya probaste KEIKOTAPTAP.COM? Tremendos Joyones.";
-  var e=encodeURIComponent,pngBlob=null,jpgFile=null;
-  ov2.innerHTML='<div class="panel"><h2>Compartir</h2><img id="shImg" alt="Tu foto revelada con el puntaje" src="'+url+'"><p class="mini">Al tocar una red, se copian el texto y la foto: pégalos en tu publicación. La foto también la puedes guardar manteniéndola presionada.</p>'+
-   '<button class="go" id="shNative" style="display:none;margin-top:6px">Enviar foto y texto</button>'+
-   '<div class="shgrid"><a class="sh" id="shWa" target="_blank" rel="noopener" href="https://wa.me/?text='+e(txt)+'">WhatsApp</a>'+
-   '<a class="sh" id="shFb" target="_blank" rel="noopener" href="https://www.facebook.com/">Facebook</a>'+
-   '<a class="sh" id="shTw" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+e(txt)+'">X / Twitter</a>'+
-   '<button class="sh" id="shIg">Instagram</button></div>'+
+  var e=encodeURIComponent,jpgFile=null,pngBlob=null;
+  try{
+    var jb=await toB(c,"image/jpeg",.92);pngBlob=await toB(c,"image/png");
+    if(jb)jpgFile=new File([jb],"joyones-"+score+".jpg",{type:"image/jpeg"});
+  }catch(_){}
+  var canFile=!!(jpgFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[jpgFile]}));
+  ov2.innerHTML='<div class="panel"><h2>Compartir</h2><img id="shImg" alt="Tu foto revelada con el puntaje" src="'+url+'">'+
+   '<p class="mini">'+(canFile?"Elige la red y se enviará la foto con el texto.":"Guarda la foto (o mantenla presionada) y súbela con el texto.")+'</p>'+
+   '<div class="shgrid"><button class="sh" id="shWa">WhatsApp</button><button class="sh" id="shFb">Facebook</button><button class="sh" id="shTw">X / Twitter</button><button class="sh" id="shIg">Instagram</button></div>'+
    '<div id="shMsg" class="mini" style="min-height:30px;margin-top:6px"></div>'+
-   '<div class="shgrid"><button class="sh" id="shPhoto">Copiar foto</button><button class="sh" id="shCopy">Copiar texto</button></div><button class="go" id="shClose" style="margin-left:0">Cerrar</button></div>';
+   '<div class="shgrid"><a class="sh" id="shSave" download="joyones-'+score+'.jpg" href="'+url+'">Guardar foto</a><button class="sh" id="shCopy">Copiar texto</button></div><button class="go" id="shClose" style="margin-left:0">Cerrar</button></div>';
   ov2.classList.add("show");
   function msg(t){document.getElementById("shMsg").textContent=t}
-  function copyText(){try{return navigator.clipboard.writeText(txt).then(function(){return true},function(){return false})}catch(_){return Promise.resolve(false)}}
-  function copyPhoto(){
-    try{
-      if(!pngBlob||!window.ClipboardItem)return Promise.resolve(false);
-      return navigator.clipboard.write([new ClipboardItem({"image/png":pngBlob})]).then(function(){return true},function(){return false});
-    }catch(_){return Promise.resolve(false)}
+  function copyText(){
+    try{return navigator.clipboard.writeText(txt).then(function(){return true},function(){return fallbackCopy()})}catch(_){return Promise.resolve(fallbackCopy())}
   }
-  function copyBoth(){
-    // el portapapeles guarda una cosa a la vez: va la foto y el texto se muestra para pegarlo
-    return copyPhoto().then(function(ph){
-      if(ph){msg("Foto copiada: pégala en tu publicación. El texto sale con el botón «Copiar texto».");return}
-      return copyText().then(function(t){msg(t?"Texto copiado. La foto: mantenla presionada para guardarla y adjúntala.":"Mantén presionada la foto para guardarla y adjúntala.")});
-    });
+  function fallbackCopy(){
+    try{var t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();var ok=document.execCommand("copy");document.body.removeChild(t);return ok}catch(_){return false}
   }
-  ["shWa","shFb","shTw"].forEach(function(id){document.getElementById(id).addEventListener("click",copyBoth)});
-  document.getElementById("shIg").onclick=function(){copyBoth().then(function(){msg("Instagram: guarda la foto y súbela como publicación o historia. Texto: «Copiar texto».")})};
-  document.getElementById("shPhoto").onclick=function(){copyPhoto().then(function(ok){msg(ok?"Foto copiada: pégala en tu publicación.":"No se pudo copiar la foto: mantenla presionada para guardarla.")})};
+  function nativeShare(){
+    // se llama directo desde el toque: foto + texto
+    return navigator.share({files:[jpgFile],text:txt,title:"JOYONES · Keiko Tap Tap"}).then(function(){msg("¡Listo!")},function(err){if(err&&err.name==="AbortError")return;msg("No se pudo abrir el menú de compartir. Usa «Guardar foto» y «Copiar texto».")});
+  }
+  var urls={shWa:"https://wa.me/?text="+e(txt),shFb:"https://www.facebook.com/",shTw:"https://twitter.com/intent/tweet?text="+e(txt),shIg:"https://www.instagram.com/"};
+  ["shWa","shFb","shTw","shIg"].forEach(function(id){
+    document.getElementById(id).onclick=function(){
+      if(canFile){nativeShare();return}
+      // sin menú nativo: copia el texto y abre la red; la foto se guarda con «Guardar foto»
+      copyText().then(function(ok){msg((ok?"Texto copiado. ":"")+"Guarda la foto con «Guardar foto» y adjúntala en tu publicación.")});
+      if(id!=="shWa"&&id!=="shTw"){} 
+      window.open(urls[id],"_blank","noopener");
+    };
+  });
   document.getElementById("shCopy").onclick=function(){copyText().then(function(ok){msg(ok?"Texto copiado: «"+txt+"»":"No se pudo copiar el texto.")})};
   document.getElementById("shClose").onclick=function(){ov2.classList.remove("show")};
-  c.toBlob(function(b){pngBlob=b},"image/png");
-  c.toBlob(function(b){
-    if(!b)return;
-    try{
-      jpgFile=new File([b],"joyones-"+score+".jpg",{type:"image/jpeg"});
-      if(navigator.canShare&&navigator.canShare({files:[jpgFile]})){
-        var nb=document.getElementById("shNative");nb.style.display="inline-block";
-        nb.onclick=function(){navigator.share({files:[jpgFile],text:txt}).catch(function(){})};
-      }
-    }catch(_){}
-  },"image/jpeg",.9);
 }
 
 /* ---------- caratula ---------- */
